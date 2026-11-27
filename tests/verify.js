@@ -65,8 +65,12 @@ assert.equal(afterSummary.passedCount, 20, "All 20 words must be passed");
 assert.equal(afterSummary.passed, true, "Cycle must be marked passed");
 assert.equal(afterSummary.nagActive, false, "Notifications must stop once 20/20 passed");
 
-// 3. Verify Windows startup scripts & mobile QR access helper
+// 3. Verify Windows startup scripts, Netlify config, & mobile QR access helper
 for (const file of [
+  "netlify.toml",
+  "netlify/functions/api.mjs",
+  "netlify/functions/nag-cron.mjs",
+  "netlify/functions/lib/blob-store.mjs",
   "scripts/start-essential.bat",
   "scripts/start-background.vbs",
   "scripts/enable-autostart.bat",
@@ -77,6 +81,14 @@ for (const file of [
 ]) {
   assert.ok(fs.existsSync(path.resolve(process.cwd(), file)), `Missing ${file}`);
 }
+
+const apiMod = await import("../netlify/functions/api.mjs");
+assert.equal(typeof apiMod.default, "function", "Netlify api function must export default handler");
+assert.equal(apiMod.config?.path, "/api/*", "Netlify api function must route /api/*");
+
+const cronMod = await import("../netlify/functions/nag-cron.mjs");
+assert.equal(typeof cronMod.default, "function", "Netlify cron function must export default handler");
+assert.ok(cronMod.config?.schedule, "Netlify cron function must define schedule");
 
 const lans = getLanUrls(3737);
 assert.ok(Array.isArray(lans), "getLanUrls must return an array");

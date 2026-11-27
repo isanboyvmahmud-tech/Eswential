@@ -1,8 +1,13 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ESSENTIAL_BOOK_1, getTotalWords, getUnit } from "./data/essential1.js";
+import { ESSENTIAL_BOOK_1, getUnit } from "./data/essential1.js";
 import { handleAiConversation } from "./lib/ai-tutor.js";
+import {
+  applySettingsUpdate,
+  buildPublicPayload as buildSharedPayload,
+  checkAutoAdvanceCycle,
+} from "./lib/core.js";
 import {
   addSseClient,
   broadcastSse,
@@ -30,51 +35,13 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 function buildPublicPayload(currentState) {
-  const unit = getUnit(currentState.cycle.currentUnit);
-  const summary = getCycleSummary(currentState);
-  const words = unit.words.map((w) => ({
-    ...w,
-    progress: currentState.cycle.wordProgress[w.w] || {
-      learned: false,
-      passed: false,
-      attempts: 0,
-      correctCount: 0,
-      lastSeenAt: null,
-    },
-  }));
-
-  return {
-    serverTime: new Date().toISOString(),
-    totalBookWords: getTotalWords(),
-    vapidPublicKey: currentState.vapidKeys.publicKey,
-    summary,
-    unit: {
-      unit: unit.unit,
-      title: unit.title,
-      titleUz: unit.titleUz,
-      words,
-    },
-    quizSession: currentState.quizSession,
-    settings: {
-      ...currentState.settings,
-      geminiApiKey: currentState.settings.geminiApiKey ? "••••••••" : "",
-      hasGeminiKey: Boolean(currentState.settings.geminiApiKey),
-    },
-    stats: currentState.stats,
+  return buildSharedPayload(currentState, {
+    isCloudHosted: false,
     mobile: {
       ...getTunnelStatus(),
       lanUrls: getLanUrls(PORT),
     },
-    chatHistory: currentState.chatHistory.slice(-60),
-    unitsOverview: ESSENTIAL_BOOK_1.map((u) => ({
-      unit: u.unit,
-      title: u.title,
-      titleUz: u.titleUz,
-      wordCount: u.words.length,
-      completed: currentState.stats.completedUnits.includes(u.unit),
-      active: u.unit === currentState.cycle.currentUnit,
-    })),
-  };
+  });
 }
 
 app.get("/api/health", (_req, res) => {
@@ -193,27 +160,7 @@ app.post("/api/cycle/snooze", (req, res) => {
 });
 
 app.post("/api/settings", (req, res) => {
-  const body = req.body || {};
-  const s = state.settings;
-  if (typeof body.userName === "string" && body.userName.trim()) s.userName = body.userName.trim().slice(0, 40);
-  if (body.cycleDays !== undefined) s.cycleDays = Math.max(1, Math.min(7, Number(body.cycleDays) || 2));
-  if (body.nagIntervalMinutes !== undefined) {
-    s.nagIntervalMinutes = Math.max(1, Math.min(180, Number(body.nagIntervalMinutes) || 10));
-  }
-  if (body.nagStartAfterHours !== undefined) {
-    s.nagStartAfterHours = Math.max(0, Math.min(48, Number(body.nagStartAfterHours) || 0));
-  }
-  if (body.nagMode === "relentless" || body.nagMode === "deadline") s.nagMode = body.nagMode;
-  if (typeof body.windowsToastEnabled === "boolean") s.windowsToastEnabled = body.windowsToastEnabled;
-  if (typeof body.soundEnabled === "boolean") s.soundEnabled = body.soundEnabled;
-  if (typeof body.voiceAutoSpeak === "boolean") s.voiceAutoSpeak = body.voiceAutoSpeak;
-  if (body.tutorStrictness === "strict" || body.tutorStrictness === "normal") {
-    s.tutorStrictness = body.tutorStrictness;
-  }
-  if (typeof body.geminiApiKey === "string" && !body.geminiApiKey.includes("••••")) {
-    s.geminiApiKey = body.geminiApiKey.trim();
-  }
-
+  applySettingsUpdate(state, req.body || {});
   saveState(state);
   broadcastSse("state", buildPublicPayload(state));
   res.json({ ok: true, payload: buildPublicPayload(state) });
@@ -276,21 +223,9 @@ async function runSchedulerTick() {
   try {
     const now = Date.now();
     // 1. Auto-advance to next unit when 2-day rest window ends
-    if (state.cycle.passed && state.cycle.nextCycleStartsAt) {
-      if (now >= new Date(state.cycle.nextCycleStartsAt).getTime()) {
-        const nextNum = state.cycle.currentUnit >= 30 ? 1 : state.cycle.currentUnit + 1;
-        state.cycle = createCycleState(nextNum, state.settings.cycleDays || 2);
-        state.quizSession = { mode: "recite", pendingWord: null, questionType: null, askedAt: null };
-        const nextUnit = getUnit(nextNum);
-        state.chatHistory.push({
-          id: `ai-auto-${now}`,
-          role: "ai",
-          text: `⏰ Yangi 2 kunlik sikl boshlandi! ${nextNum}-Unit ("${nextUnit.title}") — 20 ta yangi so'z tayyor. Aytib bermaguningizcha bildirishnomalar kelib turadi!`,
-          createdAt: new Date().toISOString(),
-        });
-        saveState(state);
-        broadcastSse("state", buildPublicPayload(state));
-      }
+    if (checkAutoAdvanceCycle(state)) {
+      saveState(state);
+      broadcastSse("state", buildPublicPayload(state));
       return;
     }
 

@@ -16,6 +16,10 @@ Har 2 kunda **20 ta so'z** yodlatadigan, **ovoz va matn** orqali muloqot qiladig
   1. **Global HTTPS Havola (`https://...trycloudflare.com`)** — istalgan internetdan (Wi-Fi / 4G/5G) ishlaydi, telefonda **Push uvidavleniya**, **PWA (Ilova sifatida o'rnatish)** va **Mikrofon** to'liq ishlaydi.
   2. **Lokal Wi-Fi Havola (`http://<KOMPYUTER-IP>:3737`)** — telefon va kompyuter bitta Wi-Fi da bo'lsa ishlaydi (kerak bo'lsa `scripts\allow-firewall.bat` ni bir marta ishga tushiring).
 
+## Netlify + GitHub (24/7 Bulutli Deploy)
+- `netlify.toml` (`publish = "public"`), `netlify/functions/api.mjs` (`@netlify/blobs` bilan holatni saqlaydi) va `netlify/functions/nag-cron.mjs` (`*/5 * * * *` har 5 daqiqada telefonga Web Push yuboradi) tayyorlangan.
+- GitHub repozitoriyga push qilganingizda Netlify saytni avtomatik yangilaydi.
+
 ## Doimiy ishlash (Always-On)
 - `npm start` yoki `scripts\start-essential.bat` orqali ishga tushiring (`http://localhost:3737`).
 - Kompyuter yonganda fon rejimida avtomatik ishlashi uchun `scripts\enable-autostart.bat` ni ishga tushiring (o'chirish uchun `scripts\disable-autostart.bat`).

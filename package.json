@@ -17,9 +17,12 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "cloudflared": "^0.7.3",
+    "@netlify/blobs": "^11.1.12",
     "express": "^5.1.0",
     "qrcode": "^1.5.4",
     "web-push": "^3.6.7"
+  },
+  "optionalDependencies": {
+    "cloudflared": "^0.7.3"
   }
 }

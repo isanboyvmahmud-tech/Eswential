@@ -312,6 +312,8 @@ async function ensurePushNotifications(triggerTest = false, allowPrompt = true) 
     }
     if (res?.passed) {
       alert(res.message);
+    } else if (res?.notification && appState?.isCloudHosted) {
+      showClientNotification(res.notification);
     }
   }
 }
@@ -419,8 +421,14 @@ async function refreshMobileModal() {
     $("mobAltRow").classList.toggle("hidden", !hasAlt);
     if (hasAlt) $("mobCfUrl").value = info.cloudflareUrl;
 
+    const isCloud = Boolean(info.isCloudHosted);
+    $("btnRestartTunnel").classList.toggle("hidden", isCloud);
+    $("btnToggleTunnel").classList.toggle("hidden", isCloud);
+
     $("btnToggleTunnel").textContent = info.enabled ? "⏹️ O'chirish" : "▶️ Yoqish";
-    $("mobLanUrl").value = info.primaryLanUrl || "Wi-Fi IP topilmadi";
+    $("mobLanUrl").value = isCloud
+      ? "Bulutli rejim (Wi-Fi talab qilinmaydi)"
+      : info.primaryLanUrl || "Wi-Fi IP topilmadi";
     if (info.qrLanDataUrl) {
       $("mobLanQr").src = info.qrLanDataUrl;
       $("mobLanQr").classList.remove("hidden");
@@ -553,6 +561,29 @@ function startCountdownLoop() {
 }
 
 function connectSse() {
+  if (appState?.isCloudHosted) {
+    $("serverStatus").innerHTML = `<span class="dot live"></span><span>Bulutda doimiy ishlamoqda (24/7) · 600 so'z</span>`;
+    let lastNagCount = appState?.summary?.nagCount || 0;
+    setInterval(async () => {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) return;
+        const next = await res.json();
+        const nextNag = next?.summary?.nagCount || 0;
+        appState = next;
+        renderAll();
+        if (nextNag > lastNagCount && !next.summary.passed) {
+          showClientNotification({
+            title: `Essential AI: ${next.summary.remainingWords} ta so'z qoldi!`,
+            body: `${next.summary.unit}-Unit (${next.summary.passedCount}/20): Aytib bermaguningizcha tinch qo'ymayman!`,
+          });
+        }
+        lastNagCount = nextNag;
+      } catch {}
+    }, 20000);
+    return;
+  }
+
   const es = new EventSource("/api/events");
   es.addEventListener("state", (ev) => {
     try {
