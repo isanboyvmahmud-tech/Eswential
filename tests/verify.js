@@ -65,7 +65,13 @@ assert.equal(afterSummary.passedCount, 20, "All 20 words must be passed");
 assert.equal(afterSummary.passed, true, "Cycle must be marked passed");
 assert.equal(afterSummary.nagActive, false, "Notifications must stop once 20/20 passed");
 
-// 2b. Verify chat-based unit selection ("5-unit")
+// 2b. Verify chat-based unit selection ("5-unit") & /clean chat clearing
+mockState.chatHistory = [{ id: "1", role: "user", text: "old" }, { id: "2", role: "ai", text: "old reply" }];
+const cleanRes = await handleAiConversation(mockState, "/clean");
+assert.equal(cleanRes.clearChat, true, "/clean must trigger chat clear");
+assert.equal(mockState.chatHistory.length, 0, "/clean must clear chatHistory array");
+assert.equal(mockState.cycle.passed, true, "/clean must preserve unit progress");
+
 const unitSwitchRes = await handleAiConversation(mockState, "5-unit");
 assert.equal(mockState.cycle.currentUnit, 5, "Chat command '5-unit' must switch to Unit 5");
 assert.match(unitSwitchRes.reply, /5-Unit/i);
