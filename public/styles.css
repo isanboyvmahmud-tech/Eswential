@@ -408,6 +408,7 @@ button, input, select {
 
 #chatInput {
   flex: 1;
+  min-width: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -734,7 +735,7 @@ button, input, select {
 
 @media (max-width: 760px) {
   .app-shell {
-    padding: 10px 12px 18px;
+    padding: 10px 12px 68px;
     gap: 10px;
   }
   .topbar {
@@ -773,9 +774,31 @@ button, input, select {
     display: none;
   }
   .panel {
-    height: calc(100dvh - 255px);
-    min-height: 410px;
+    height: auto;
+    min-height: 440px;
     max-height: none;
+  }
+  .chat-feed {
+    min-height: 240px;
+    max-height: 54dvh;
+  }
+  .chat-composer {
+    gap: 6px;
+    padding: 10px;
+  }
+  .lang-select {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .btn-mic {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
+  #btnSend {
+    padding: 8px 11px;
+    font-size: 12px;
+    flex-shrink: 0;
   }
   .msg {
     max-width: 94%;
