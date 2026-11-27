@@ -65,6 +65,12 @@ assert.equal(afterSummary.passedCount, 20, "All 20 words must be passed");
 assert.equal(afterSummary.passed, true, "Cycle must be marked passed");
 assert.equal(afterSummary.nagActive, false, "Notifications must stop once 20/20 passed");
 
+// 2b. Verify chat-based unit selection ("5-unit")
+const unitSwitchRes = await handleAiConversation(mockState, "5-unit");
+assert.equal(mockState.cycle.currentUnit, 5, "Chat command '5-unit' must switch to Unit 5");
+assert.match(unitSwitchRes.reply, /5-Unit/i);
+assert.ok(mockState.quizSession.pendingWord, "Switching unit must immediately ask a question from Unit 5");
+
 // 3. Verify Windows startup scripts, Netlify config, & mobile QR access helper
 for (const file of [
   "netlify.toml",

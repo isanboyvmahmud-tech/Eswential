@@ -87,7 +87,15 @@ function updateTabAlert(summary) {
 function renderHeaderAndBanner() {
   if (!appState) return;
   const { summary, unit } = appState;
-  $("metricUnit").textContent = `${unit.unit}-Unit / 30`;
+  const sel = $("unitSelect");
+  if (sel && Array.isArray(appState.unitsOverview)) {
+    sel.innerHTML = appState.unitsOverview
+      .map(
+        (u) =>
+          `<option value="${u.unit}" ${u.unit === unit.unit ? "selected" : ""}>${u.completed ? "✅ " : ""}${u.unit}-Unit: ${escapeHtml(u.titleUz)}</option>`
+      )
+      .join("");
+  }
   $("metricProgress").textContent = `${summary.passedCount} / ${summary.totalWords} so'z`;
   $("progressFill").style.width = `${Math.round((summary.passedCount / summary.totalWords) * 100)}%`;
   $("nagCounterBadge").textContent = `${summary.nagCount} ta eslatma yuborildi`;
@@ -213,11 +221,10 @@ function renderUnits() {
       <div style="font-size:12px;color:var(--muted);">${escapeHtml(u.titleUz)} · ${u.wordCount} so'z</div>
     `;
     btn.onclick = async () => {
-      const res = await postJson("/api/cycle/select", { unit: u.unit });
-      if (res?.payload) {
-        appState = res.payload;
-        renderAll();
-        $("tabWords").click();
+      await selectUnit(u.unit);
+      $("tabWords").click();
+      if (window.innerWidth <= 760) {
+        $("mobShowDeck").click();
       }
     };
     container.appendChild(btn);
@@ -241,6 +248,14 @@ async function postJson(url, body) {
     body: JSON.stringify(body || {}),
   });
   return res.json();
+}
+
+async function selectUnit(unitNumber) {
+  const res = await postJson("/api/cycle/select", { unit: Number(unitNumber) });
+  if (res?.payload) {
+    appState = res.payload;
+    renderAll();
+  }
 }
 
 async function sendChat(message, action = null, targetWord = null) {
@@ -515,18 +530,31 @@ function bindEvents() {
     await refreshMobileModal();
   };
 
+  $("unitSelect").onchange = (e) => selectUnit(e.target.value);
+
   $("workspace").classList.add("mob-ai");
   $("mobShowAi").onclick = () => {
     $("mobShowAi").classList.add("active");
     $("mobShowDeck").classList.remove("active");
+    $("mobShowUnits").classList.remove("active");
     $("workspace").classList.add("mob-ai");
     $("workspace").classList.remove("mob-deck");
   };
   $("mobShowDeck").onclick = () => {
     $("mobShowDeck").classList.add("active");
     $("mobShowAi").classList.remove("active");
+    $("mobShowUnits").classList.remove("active");
     $("workspace").classList.add("mob-deck");
     $("workspace").classList.remove("mob-ai");
+    $("tabWords").click();
+  };
+  $("mobShowUnits").onclick = () => {
+    $("mobShowUnits").classList.add("active");
+    $("mobShowAi").classList.remove("active");
+    $("mobShowDeck").classList.remove("active");
+    $("workspace").classList.add("mob-deck");
+    $("workspace").classList.remove("mob-ai");
+    $("tabUnits").click();
   };
 
   $("settingsForm").onsubmit = async (e) => {

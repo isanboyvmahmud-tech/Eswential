@@ -126,6 +126,27 @@ body {
   font-weight: 700;
 }
 
+.unit-picker-card {
+  max-width: 220px;
+}
+
+.unit-select {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+}
+
+.unit-select option {
+  background: #11182b;
+  color: #f1f5f9;
+}
+
 .nag-card.is-nagging {
   border-color: rgba(245, 158, 11, 0.55);
   background: rgba(245, 158, 11, 0.12);
@@ -765,7 +786,7 @@ button, input, select {
   }
   .mobile-nav {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
   }
   .workspace.mob-ai .deck-panel {
     display: none;
