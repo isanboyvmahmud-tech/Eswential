@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Essential AI Mentor — Har 2 kunda 20 ta so'z</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Accountability Status Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">E1</div>
+        <div>
+          <h1>Essential AI Mentor</h1>
+          <div class="server-pill" id="serverStatus">
+            <span class="dot live"></span>
+            <span>Doimiy ishlamoqda · 600 so'z (Book 1)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cycle-metrics">
+        <div class="metric-card">
+          <span class="metric-label">Joriy Unit</span>
+          <strong id="metricUnit">1-Unit / 30</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Topshirildi</span>
+          <strong id="metricProgress">0 / 20 so'z</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">2 Kunlik Taymer</span>
+          <strong id="metricTimer">48:00:00</strong>
+        </div>
+        <div class="metric-card nag-card" id="nagStatusCard">
+          <span class="metric-label">Nazorat Holati</span>
+          <strong id="metricNag">Tinch qo'ymaydi 🔔</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-primary" id="btnMobileAccess" title="Telefondan QR kod yoki havola orqali kirish">
+          📱 Telefondan kirish
+        </button>
+        <button class="btn btn-warning" id="btnTestNotify" title="Bildirishnoma tizimini sinash va ruxsat berish">
+          🔔 Uvidavleniya Sinash
+        </button>
+        <button class="btn btn-ghost" id="btnSnooze" title="O'qiyotganda 15 daqiqaga tinchlantirish">
+          ⏸️ 15m Tanaffus
+        </button>
+        <button class="btn btn-ghost" id="btnSettings" title="Sozlamalar va Doimiy Ishlash">
+          ⚙️ Sozlamalar
+        </button>
+      </div>
+    </header>
+
+    <!-- Relentless Urgent Banner -->
+    <div class="urgent-banner" id="urgentBanner">
+      <div class="urgent-text">
+        <span id="urgentIcon">🚨</span>
+        <div>
+          <strong id="urgentTitle">20 ta so'z hali topshirilmagan!</strong>
+          <p id="urgentDesc">Aytib bermaguningizcha bildirishnomalar kelaveradi. Ovozda yoki yozib topshiring!</p>
+        </div>
+      </div>
+      <div class="urgent-progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <span id="nagCounterBadge">0 ta eslatma yuborildi</span>
+      </div>
+    </div>
+
+    <!-- Mobile Section Switcher -->
+    <div class="mobile-nav" id="mobileNav">
+      <button type="button" class="pill active" id="mobShowAi">🤖 Ustoz AI</button>
+      <button type="button" class="pill" id="mobShowDeck">📖 20 ta So'z / Unitlar</button>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Left: Conversational AI Mentor -->
+      <section class="panel ai-panel">
+        <div class="panel-head">
+          <div>
+            <h2>🤖 Ustoz AI — Muloqot va Imtihon</h2>
+            <p class="subtext">So'zlarni yodlatadi, ovozingizni tinglaydi va tekshiradi</p>
+          </div>
+          <div class="mode-pills">
+            <button class="pill active" data-action="recite" id="pillRecite">🎯 Imtihon</button>
+            <button class="pill" data-action="learn" id="pillLearn">📚 5 ta o'rgat</button>
+            <button class="pill" data-action="chat" id="pillChat">💬 Erkin suhbat</button>
+          </div>
+        </div>
+
+        <div class="chat-feed" id="chatFeed" aria-live="polite"></div>
+
+        <div class="quick-chips">
+          <button class="chip" data-msg="Imtihon">📝 Savol bering</button>
+          <button class="chip" data-action="hint">💡 Yordam (Hint)</button>
+          <button class="chip" data-action="learn">📖 Keyingi 5 ta so'z</button>
+          <button class="chip" data-msg="Tinch qo'y!">😤 Tinch qo'y!</button>
+          <button class="chip hidden" id="chipNextUnit" data-action="next_unit">🚀 Keyingi Unit (20 so'z)</button>
+        </div>
+
+        <form class="chat-composer" id="chatForm">
+          <select id="speechLang" class="lang-select" title="Mikrofon tili">
+            <option value="en-US">🎙️ EN</option>
+            <option value="uz-UZ">🎙️ UZ</option>
+          </select>
+          <button type="button" class="btn-mic" id="btnMic" title="Ovoz bilan aytib berish">
+            🎙️
+          </button>
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Javobni yozing yoki mikrofon orqali ayting..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" id="btnSend">Yuborish</button>
+        </form>
+      </section>
+
+      <!-- Right: 20-Word Active Deck + All 30 Units -->
+      <section class="panel deck-panel">
+        <div class="panel-head">
+          <div class="tabs">
+            <button class="tab active" id="tabWords">📖 Joriy 20 ta so'z</button>
+            <button class="tab" id="tabUnits">🗂️ 30 ta Unit (600 so'z)</button>
+          </div>
+          <label class="blindfold-toggle">
+            <input type="checkbox" id="toggleHideUz" />
+            <span>Tarjimani yashirish</span>
+          </label>
+        </div>
+
+        <div id="wordsView" class="words-grid"></div>
+        <div id="unitsView" class="units-grid hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings & Always-On Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙️ Sozlamalar va Doimiy Ishlash</h3>
+        <button class="btn-close" id="btnCloseSettings">✕</button>
+      </div>
+      <form id="settingsForm" class="settings-form">
+        <div class="form-grid">
+          <label>
+            <span>Ismingiz</span>
+            <input type="text" id="setUserName" />
+          </label>
+          <label>
+            <span>Sikl davomiyligi (kun)</span>
+            <input type="number" id="setCycleDays" min="1" max="7" />
+          </label>
+          <label>
+            <span>Eslatma oralig'i (daqiqa)</span>
+            <input type="number" id="setNagInterval" min="1" max="180" />
+          </label>
+          <label>
+            <span>Eslatma rejimi</span>
+            <select id="setNagMode">
+              <option value="relentless">Tinch qo'ymaydi (darhol va doimiy)</option>
+              <option value="deadline">Muddat yaqinlashganda eslatadi</option>
+            </select>
+          </label>
+          <label>
+            <span>Tekshirish qattiqqo'lligi</span>
+            <select id="setStrictness">
+              <option value="normal">Me'yoriy (kichik xato kechiriladi)</option>
+              <option value="strict">Qattiqqo'l (aniq yozish shart)</option>
+            </select>
+          </label>
+          <label>
+            <span>Ixtiyoriy Gemini API Key (Erkin LLM suhbat uchun)</span>
+            <input type="password" id="setGeminiKey" placeholder="Bo'sh qoldirsangiz ham AI ishlaydi" />
+          </label>
+        </div>
+
+        <div class="toggles-row">
+          <label class="check-row">
+            <input type="checkbox" id="setWinToast" />
+            <span>Windows Desktop Uvidavleniya (Brauzer yopiq bo'lsa ham)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="setSound" />
+            <span>Ovozli signal (Chime / Alert)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="setAutoSpeak" />
+            <span>AI so'zlarni avtomatik talaffuz qilsin</span>
+          </label>
+        </div>
+
+        <div class="always-on-box">
+          <h4>🖥️ Sayt doim ishlashi uchun (Windows):</h4>
+          <p>
+            1. Saytni Edge/Chrome orqali <strong>Ilova sifatida o'rnating (Install App)</strong> va Notification ruxsatini bering.<br/>
+            2. Kompyuter yonganda fon rejimida avtomatik ishlashi uchun papkadagi <code>scripts\enable-autostart.bat</code> faylini bir marta ishga tushiring.<br/>
+            3. Kundalik ochish uchun <code>scripts\start-essential.bat</code> dan foydalaning.
+          </p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelSettings">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Access & QR Modal -->
+  <div class="modal-backdrop hidden" id="mobileModal">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3>📱 Telefondan kirish (Android &amp; iPhone)</h3>
+        <button class="btn-close" id="btnCloseMobile">✕</button>
+      </div>
+
+      <div class="mobile-cards">
+        <div class="mobile-card highlight">
+          <div class="mobile-card-head">
+            <div>
+              <strong>🌐 Global HTTPS Havola #1 (Asosiy)</strong>
+              <p class="subtext">Istalgan internetdan (4G/5G/Wi-Fi) ochiladi: mikrofon va Push uvidavleniya ishlaydi</p>
+            </div>
+            <span class="status-tag" id="mobTunnelBadge">Ulanmoqda...</span>
+          </div>
+          <div class="qr-box">
+            <img id="mobPublicQr" alt="HTTPS QR" class="hidden" />
+            <div id="mobPublicWait" class="qr-placeholder">HTTPS tunnel ulanmoqda...</div>
+          </div>
+          <div class="url-row">
+            <input type="text" id="mobPublicUrl" readonly value="Kuting..." />
+            <button type="button" class="btn btn-primary" id="btnCopyPublic">Nusxalash</button>
+          </div>
+          <div id="mobAltRow" class="hidden">
+            <p class="subtext" style="margin:4px 0;">Zaxira HTTPS havola (Cloudflare):</p>
+            <div class="url-row">
+              <input type="text" id="mobCfUrl" readonly value="" />
+              <button type="button" class="btn btn-ghost" id="btnCopyCf">Nusxalash</button>
+            </div>
+          </div>
+          <div class="tunnel-actions">
+            <button type="button" class="btn btn-ghost" id="btnRestartTunnel">🔄 Yangilash</button>
+            <button type="button" class="btn btn-ghost" id="btnToggleTunnel">⏹️ O'chirish</button>
+          </div>
+        </div>
+
+        <div class="mobile-card">
+          <div class="mobile-card-head">
+            <div>
+              <strong>📶 Lokal Wi-Fi Havola</strong>
+              <p class="subtext">Telefon va kompyuter bitta Wi-Fi da bo'lsa tezkor ochiladi</p>
+            </div>
+            <span class="status-tag passed">Lokal</span>
+          </div>
+          <div class="qr-box">
+            <img id="mobLanQr" alt="Wi-Fi QR" class="hidden" />
+            <div id="mobLanWait" class="qr-placeholder">Wi-Fi IP topilmadi</div>
+          </div>
+          <div class="url-row">
+            <input type="text" id="mobLanUrl" readonly value="Aniqlanmoqda..." />
+            <button type="button" class="btn btn-ghost" id="btnCopyLan">Nusxalash</button>
+          </div>
+          <p class="subtext" style="margin-top:8px;">
+            Agar Wi-Fi orqali ochilmasa, kompyuterda <code>scripts\allow-firewall.bat</code> faylini ishga tushiring.
+          </p>
+        </div>
+      </div>
+
+      <div class="always-on-box" style="margin-top:14px;">
+        <h4>📲 Telefonga Ilova (PWA) va Bildirishnoma o'rnatish:</h4>
+        <p>
+          1. Telefon kamerasi bilan <strong>Global HTTPS QR kodni</strong> skaner qiling va havolani oching.<br/>
+          2. <strong>Android (Chrome):</strong> Yuqori o'ng menyu (⋮) → <em>Add to Home screen / Ilovani o'rnatish</em>.<br/>
+          3. <strong>iPhone (Safari):</strong> Pastki <em>Share (Ulashish)</em> tugmasi → <em>Add to Home Screen</em> (iOS 16.4+).<br/>
+          4. So'ng telefonda <strong>🔔 Uvidavleniyani Yoqish</strong> tugmasini bosing — aytib bermaguningizcha telefonga ham eslatma kelib turadi!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

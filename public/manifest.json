@@ -1,0 +1,17 @@
+{
+  "name": "Essential AI Mentor — Book 1",
+  "short_name": "Essential AI",
+  "description": "Har 2 kunda 20 ta Essential 1 so'zini yodlatadigan va aytib bermaguningizcha tinch qo'ymaydigan AI ustoz.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

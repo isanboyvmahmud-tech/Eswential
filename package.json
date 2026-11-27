@@ -1,0 +1,25 @@
+{
+  "name": "essential-ai-mentor",
+  "version": "1.0.0",
+  "description": "Always-on Essential English Words Book 1 AI Mentor with relentless 2-day vocabulary accountability notifications",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/verify.js"
+  },
+  "keywords": [
+    "essential-words",
+    "ai-tutor",
+    "uzbek",
+    "pwa",
+    "web-push"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cloudflared": "^0.7.3",
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4",
+    "web-push": "^3.6.7"
+  }
+}
