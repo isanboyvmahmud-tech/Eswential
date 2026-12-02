@@ -50,7 +50,7 @@ assert.match(stopResp.reply, /tinch qo'ymayman/i);
 for (let i = 0; i < 20; i++) {
   const currentWord = mockState.quizSession.pendingWord;
   assert.ok(currentWord, `Expected pendingWord at step ${i}`);
-  assert.notEqual(mockState.quizSession.questionType, "en_to_uz", "AI must ask in Uzbek so user answers in English");
+  assert.equal(mockState.quizSession.questionType === "uz_to_en" || mockState.quizSession.questionType === "sentence_uz", true, "AI must ask in Uzbek so user answers in English");
   const wordObj = getUnit(1).words.find((w) => w.w === currentWord);
   const answer = wordObj.w;
   assert.equal(evaluateWordAnswer(wordObj, answer, mockState.quizSession.questionType), true);

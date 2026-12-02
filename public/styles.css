@@ -385,7 +385,7 @@ button, input, select {
 }
 
 .voice-bar {
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: rgba(59, 130, 246, 0.08);
   display: flex;
@@ -394,6 +394,19 @@ button, input, select {
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
+}
+
+.voice-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-voice-start {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 999px;
 }
 
 .voice-hint {

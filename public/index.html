@@ -100,11 +100,16 @@
         </div>
 
         <div class="voice-bar">
-          <span class="voice-hint" id="voiceStatusHint">🔊 AI ovozi: O'zbekcha (uz-UZ)</span>
-          <label class="blindfold-toggle">
-            <input type="checkbox" id="toggleAutoListen" />
-            <span>🔄 AI gapirgach mikrofon avtomatik yonsin</span>
-          </label>
+          <button type="button" class="btn btn-primary btn-voice-start" id="btnVoiceLoop">
+            ▶️ Ovozli Mashq (AI O'zbekcha ↔ Siz Inglizcha)
+          </button>
+          <div class="voice-bar-right">
+            <span class="voice-hint" id="voiceStatusHint">🔊 AI: uz-UZ</span>
+            <label class="blindfold-toggle">
+              <input type="checkbox" id="toggleAutoListen" />
+              <span>🔄 Avto-mikrofon</span>
+            </label>
+          </div>
         </div>
 
         <div class="chat-feed" id="chatFeed" aria-live="polite"></div>

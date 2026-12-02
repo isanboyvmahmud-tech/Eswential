@@ -599,6 +599,32 @@ function bindEvents() {
 
   $("unitSelect").onchange = (e) => selectUnit(e.target.value);
 
+  const savedAuto = localStorage.getItem("essential_auto_listen") === "1";
+  $("toggleAutoListen").checked = savedAuto;
+  $("toggleAutoListen").onchange = () => {
+    localStorage.setItem("essential_auto_listen", $("toggleAutoListen").checked ? "1" : "0");
+  };
+
+  $("btnVoiceLoop").onclick = async () => {
+    $("toggleAutoListen").checked = true;
+    localStorage.setItem("essential_auto_listen", "1");
+    $("speechLang").value = "en-US";
+    if (!appState?.quizSession?.pendingWord) {
+      await sendChat("Imtihon", "recite");
+      return;
+    }
+    const lastAi = [...(appState?.chatHistory || [])].reverse().find((m) => m.role === "ai");
+    const uzText = lastAi?.speakUz || lastAi?.text || "Boshladik";
+    speakText(uzText, "uz-UZ", () => {
+      if (recognition && !isListening) {
+        try {
+          recognition.lang = "en-US";
+          recognition.start();
+        } catch {}
+      }
+    });
+  };
+
   $("workspace").classList.add("mob-ai");
   $("mobShowAi").onclick = () => {
     $("mobShowAi").classList.add("active");
