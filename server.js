@@ -102,6 +102,7 @@ app.post("/api/chat", async (req, res) => {
       id: `ai-${Date.now() + 1}`,
       role: "ai",
       text: result.reply,
+      speakUz: result.speakUz || null,
       speakText: result.speakText || null,
       createdAt: new Date().toISOString(),
     });
@@ -113,6 +114,7 @@ app.post("/api/chat", async (req, res) => {
     res.json({
       ok: true,
       reply: result.reply,
+      speakUz: result.speakUz,
       speakText: result.speakText,
       celebrate: result.celebrate,
       payload: buildPublicPayload(state),

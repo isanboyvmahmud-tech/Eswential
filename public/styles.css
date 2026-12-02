@@ -384,6 +384,23 @@ button, input, select {
   flex-wrap: wrap;
 }
 
+.voice-bar {
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(59, 130, 246, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.voice-hint {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
 .chip {
   background: var(--surface-2);
   border: 1px solid var(--border);

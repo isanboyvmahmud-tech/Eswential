@@ -53,16 +53,60 @@ function playAlertTone(urgent = false) {
   }
 }
 
-function speakText(text, lang = "en-US") {
-  if (!text || !("speechSynthesis" in window)) return;
+let cachedVoices = [];
+
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  cachedVoices = window.speechSynthesis.getVoices() || [];
+  const uzVoice = cachedVoices.find((v) => /^uz\b/i.test(v.lang));
+  const hint = $("voiceStatusHint");
+  if (hint) {
+    hint.textContent = uzVoice
+      ? `🔊 AI ovozi: ${uzVoice.name} (uz-UZ)`
+      : "🔊 AI ovozi: O'zbekcha (uz-UZ · Chrome/Edge)";
+  }
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function cleanTextForSpeech(text) {
+  return String(text || "")
+    .replace(/\/[^/\n]+\//g, "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/_(.+?)_/g, "$1")
+    .replace(/\[[^\]]+\]/g, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function speakText(text, lang = "uz-UZ", onFinished = null) {
+  const clean = cleanTextForSpeech(text);
+  if (!clean || !("speechSynthesis" in window)) {
+    if (onFinished) onFinished();
+    return;
+  }
   try {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
+    const utter = new SpeechSynthesisUtterance(clean);
+    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+    const shortLang = lang.split("-")[0].toLowerCase();
+    const matched =
+      voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(shortLang));
+    if (matched) utter.voice = matched;
     utter.lang = lang;
-    utter.rate = 0.94;
+    utter.rate = shortLang === "uz" ? 0.96 : 0.92;
+    if (onFinished) {
+      utter.onend = () => onFinished();
+      utter.onerror = () => onFinished();
+    }
     window.speechSynthesis.speak(utter);
   } catch {
-    // ignore speech error
+    if (onFinished) onFinished();
   }
 }
 
@@ -140,13 +184,13 @@ function renderChat() {
     foot.className = "msg-actions";
     const timeStr = new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     foot.innerHTML = `<span>${m.role === "user" ? "Siz" : "Essential AI"} · ${timeStr}</span>`;
-    if (m.role === "ai" && m.speakText) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-speak-mini";
-      btn.textContent = "🔊 Talaffuz";
-      btn.onclick = () => speakText(m.speakText, "en-US");
-      foot.appendChild(btn);
+    if (m.role === "ai") {
+      const btnUz = document.createElement("button");
+      btnUz.type = "button";
+      btnUz.className = "btn-speak-mini";
+      btnUz.textContent = "🔊 O'zbekcha";
+      btnUz.onclick = () => speakText(m.speakUz || m.text, "uz-UZ");
+      foot.appendChild(btnUz);
     }
     div.appendChild(foot);
     feed.appendChild(div);
@@ -271,8 +315,17 @@ async function sendChat(message, action = null, targetWord = null) {
       if (data.celebrate) {
         playAlertTone(false);
       }
-      if (appState.settings.voiceAutoSpeak && data.speakText) {
-        speakText(data.speakText, "en-US");
+      if (appState.settings.voiceAutoSpeak) {
+        const uzSpeech = data.speakUz || data.reply;
+        const autoListen = $("toggleAutoListen")?.checked && recognition && !data.celebrate;
+        speakText(uzSpeech, "uz-UZ", () => {
+          if (autoListen && !isListening) {
+            try {
+              recognition.lang = $("speechLang").value || "en-US";
+              recognition.start();
+            } catch {}
+          }
+        });
       }
     }
   } finally {
@@ -357,22 +410,36 @@ function setupSpeechRecognition() {
     return;
   }
   recognition = new SR();
-  recognition.interimResults = false;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
   recognition.onstart = () => {
     isListening = true;
     $("btnMic").classList.add("listening");
+    $("chatInput").placeholder = "Inglizcha gapiring... tinglayapman 🎙️";
   };
   recognition.onend = () => {
     isListening = false;
     $("btnMic").classList.remove("listening");
+    $("chatInput").placeholder = "Inglizcha ayting/yozing (yoki /clean)...";
   };
   recognition.onresult = async (event) => {
-    const transcript = event.results?.[0]?.[0]?.transcript || "";
-    if (transcript) {
-      $("chatInput").value = transcript;
-      await sendChat(transcript);
+    let interim = "";
+    let finalText = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const res = event.results[i];
+      if (res.isFinal) {
+        finalText += res[0].transcript;
+      } else {
+        interim += res[0].transcript;
+      }
+    }
+    if (interim) {
+      $("chatInput").value = interim;
+    }
+    if (finalText.trim()) {
+      $("chatInput").value = finalText.trim();
+      await sendChat(finalText.trim());
       $("chatInput").value = "";
     }
   };

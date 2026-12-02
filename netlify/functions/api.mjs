@@ -112,6 +112,7 @@ export default async (req) => {
       id: `ai-${Date.now() + 1}`,
       role: "ai",
       text: result.reply,
+      speakUz: result.speakUz || null,
       speakText: result.speakText || null,
       createdAt: new Date().toISOString(),
     });
@@ -121,6 +122,7 @@ export default async (req) => {
     return json({
       ok: true,
       reply: result.reply,
+      speakUz: result.speakUz,
       speakText: result.speakText,
       celebrate: result.celebrate,
       payload: buildCloudPayload(state, origin),

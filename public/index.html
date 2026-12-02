@@ -90,13 +90,21 @@
         <div class="panel-head">
           <div>
             <h2>🤖 Ustoz AI — Muloqot va Imtihon</h2>
-            <p class="subtext">So'zlarni yodlatadi, ovozingizni tinglaydi va tekshiradi</p>
+            <p class="subtext">AI sizga o'zbekcha gapiradi · Siz inglizcha gapiring (🎙️ EN)</p>
           </div>
           <div class="mode-pills">
             <button class="pill active" data-action="recite" id="pillRecite">🎯 Imtihon</button>
             <button class="pill" data-action="learn" id="pillLearn">📚 5 ta o'rgat</button>
             <button class="pill" data-action="chat" id="pillChat">💬 Erkin suhbat</button>
           </div>
+        </div>
+
+        <div class="voice-bar">
+          <span class="voice-hint" id="voiceStatusHint">🔊 AI ovozi: O'zbekcha (uz-UZ)</span>
+          <label class="blindfold-toggle">
+            <input type="checkbox" id="toggleAutoListen" />
+            <span>🔄 AI gapirgach mikrofon avtomatik yonsin</span>
+          </label>
         </div>
 
         <div class="chat-feed" id="chatFeed" aria-live="polite"></div>
@@ -111,17 +119,17 @@
         </div>
 
         <form class="chat-composer" id="chatForm">
-          <select id="speechLang" class="lang-select" title="Mikrofon tili">
-            <option value="en-US">🎙️ EN</option>
+          <select id="speechLang" class="lang-select" title="Mikrofon tili (Siz qaysi tilda gapirasiz)">
+            <option value="en-US" selected>🎙️ EN</option>
             <option value="uz-UZ">🎙️ UZ</option>
           </select>
-          <button type="button" class="btn-mic" id="btnMic" title="Ovoz bilan aytib berish">
+          <button type="button" class="btn-mic" id="btnMic" title="Inglizcha ovozda gapiring">
             🎙️
           </button>
           <input
             type="text"
             id="chatInput"
-            placeholder="Javobni yozing, /clean yoki mikrofon orqali ayting..."
+            placeholder="Inglizcha ayting/yozing (yoki /clean)..."
             autocomplete="off"
           />
           <button type="submit" class="btn btn-primary" id="btnSend">Yuborish</button>

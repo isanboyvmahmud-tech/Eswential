@@ -46,15 +46,16 @@ const stopResp = await handleAiConversation(mockState, "Tinch qo'y!");
 assert.equal(mockState.cycle.passed, false);
 assert.match(stopResp.reply, /tinch qo'ymayman/i);
 
-// Complete all 20 words in Unit 1
+// Complete all 20 words in Unit 1 (AI speaks Uzbek -> User speaks/answers English)
 for (let i = 0; i < 20; i++) {
   const currentWord = mockState.quizSession.pendingWord;
   assert.ok(currentWord, `Expected pendingWord at step ${i}`);
+  assert.notEqual(mockState.quizSession.questionType, "en_to_uz", "AI must ask in Uzbek so user answers in English");
   const wordObj = getUnit(1).words.find((w) => w.w === currentWord);
-  const answer =
-    mockState.quizSession.questionType === "en_to_uz" ? wordObj.uz : wordObj.w;
+  const answer = wordObj.w;
   assert.equal(evaluateWordAnswer(wordObj, answer, mockState.quizSession.questionType), true);
   const stepRes = await handleAiConversation(mockState, answer);
+  assert.ok(stepRes.speakUz && stepRes.speakUz.length > 0, "AI reply must include Uzbek speech text");
   if (i === 19) {
     assert.equal(stepRes.celebrate, true);
   }
@@ -76,6 +77,15 @@ const unitSwitchRes = await handleAiConversation(mockState, "5-unit");
 assert.equal(mockState.cycle.currentUnit, 5, "Chat command '5-unit' must switch to Unit 5");
 assert.match(unitSwitchRes.reply, /5-Unit/i);
 assert.ok(mockState.quizSession.pendingWord, "Switching unit must immediately ask a question from Unit 5");
+
+// 2c. Verify Uzbek AI + English User Free Chat mode
+mockState.cycle = createCycleState(1, 2);
+const chatStart = await handleAiConversation(mockState, "", { action: "chat" });
+assert.equal(mockState.quizSession.mode, "chat");
+assert.ok(chatStart.speakUz?.length > 10, "Free chat starter must speak Uzbek");
+const chatReply = await handleAiConversation(mockState, "I am afraid of lions");
+assert.match(chatReply.reply, /afraid/i, "Free chat must recognize user's English target word");
+assert.ok(chatReply.speakUz?.length > 10, "Free chat reply must speak Uzbek back to user");
 
 // 3. Verify Windows startup scripts, Netlify config, & mobile QR access helper
 for (const file of [
