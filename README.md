@@ -17,7 +17,7 @@ Har 2 kunda **20 ta so'z** yodlatadigan, **ovoz va matn** orqali muloqot qiladig
   2. **Lokal Wi-Fi Havola (`http://<KOMPYUTER-IP>:3737`)** — telefon va kompyuter bitta Wi-Fi da bo'lsa ishlaydi (kerak bo'lsa `scripts\allow-firewall.bat` ni bir marta ishga tushiring).
 
 ## Netlify + GitHub (24/7 Bulutli Deploy)
-- `netlify.toml` (`publish = "public"`), `netlify/functions/api.mjs` (`@netlify/blobs` bilan holatni saqlaydi) va `netlify/functions/nag-cron.mjs` (`*/5 * * * *` har 5 daqiqada telefonga Web Push yuboradi) tayyorlangan.
+- `netlify.toml` (`publish = "public"`), `netlify/functions/api.mjs` (`@netlify/blobs` bilan holatni saqlaydi) va `netlify/functions/nag-cron.mjs` (`0 * * * *` har soatda telefonga Web Push yuboradi) tayyorlangan.
 - GitHub repozitoriyga push qilganingizda Netlify saytni avtomatik yangilaydi.
 
 ## Doimiy ishlash (Always-On)
